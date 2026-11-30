@@ -83,6 +83,7 @@ setopt COMPLETE_IN_WORD # not just at the end
 setopt auto_cd
 cdpath=($HOME/dev $HOME/Documents)
 
+export CLAUDE_CODE_SHELL=/usr/bin/bash
 alias c='claude'
 alias cld='claude --append-system-prompt-file ~/.claude/delegation.md'
 alias claude='claude --allow-dangerously-skip-permissions'
@@ -738,3 +739,7 @@ eval "$(fnm env --use-on-cd --shell zsh)"
 alias -s md="glow -p -w 100"
 alias -s txt="glow -p -w 100"
 alias -s html="open"
+
+
+export ZIBA_DAY_WATCH_MODEL=sonnet
+export ZIBA_DAY_WATCH_READER_MODEL=haiku

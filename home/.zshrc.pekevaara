@@ -1,6 +1,8 @@
 ## Keybinding resolver:
 #  ctrl-v KEY
 
+autoload -Uz add-zsh-hook
+
 ### Display execution time if command took longer than REPORTTIME_TOTAL
 #
 # https://superuser.com/a/847411/376927
@@ -14,15 +16,19 @@ cmd_execution_time() {
   (( $cmd_elapsed > $REPORTTIME_TOTAL )) && print -P "%F{yellow}${cmd_minutes} min ${cmd_seconds} sec%f"
 }
 
-preexec() {
+start-cmd-timer() {
   cmd_start_time=$((`date "+%s"`))
 }
 
-precmd() {
+report-cmd-time() {
   if (($+cmd_start_time)); then
     cmd_execution_time
+    unset cmd_start_time
   fi
 }
+
+add-zsh-hook preexec start-cmd-timer
+add-zsh-hook precmd report-cmd-time
 # /command execution time
 
 # Set terminal window title to current folder and command
@@ -32,13 +38,16 @@ function set-win-title() {
   print -rn -- $'\e]0;'"${1//[[:cntrl:]]/ }"$'\a'
 }
 
-function preexec() {
+function set-win-title-to-command() {
   set-win-title "$1"
 }
 
-function precmd() {
+function set-win-title-to-cwd() {
   set-win-title "${(%):-%~}"
 }
+
+add-zsh-hook preexec set-win-title-to-command
+add-zsh-hook precmd set-win-title-to-cwd
 # /terminal window title
 
 # Treat the following characters as word separators. Used by ^W backward-kill-word.

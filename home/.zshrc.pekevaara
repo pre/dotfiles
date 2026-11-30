@@ -84,6 +84,7 @@ setopt auto_cd
 cdpath=($HOME/dev $HOME/Documents)
 
 export CLAUDE_CODE_SHELL=/usr/bin/bash
+export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
 alias c='claude'
 alias cld='claude --append-system-prompt-file ~/.claude/delegation.md'
 alias claude='claude --allow-dangerously-skip-permissions'
@@ -93,6 +94,7 @@ alias klaude-unmute='~/.claude/hooks/sound.sh on'
 alias klaude-sound='~/.claude/hooks/sound.sh'
 alias klaude-volume="klaude-sound vol"
 alias ks='klaude-switch'
+alias ksp='klaude-switch public'
 
 # RAILS
 alias rc='rails c'

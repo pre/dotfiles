@@ -87,7 +87,7 @@ _llm-usage() {
 # paramters:
 #   last|this week|month
 #   yesterday|today
-#   sum: total tokens of this month, weeks and the last six days on one line
+#   sum: USD charge of this month, weeks and the last six days on one line
 llm-stats() {
   local start end today monday
 
@@ -103,18 +103,16 @@ llm-stats() {
       "Today"      "$today"                           "$today"
       "Yesterday"  "$(date -d yesterday +%F)"         "$(date -d yesterday +%F)"
     )
-    local n day label from to json labels=() tokens=() usd=()
+    local n day label from to labels=() usd=()
     for n in 2 3 4 5; do
       day=$(date -d "-$n days" +%F)
       ranges+=("$(LC_TIME=C date -d "$day" +%A)" "$day" "$day")
     done
     for label from to in "${ranges[@]}"; do
-      json=$(_llm-usage "$from" "${to}T23:59:59")
       labels+=("$label")
-      tokens+=("$(jq -r '.totalTokens // "-"' <<<"$json" | numfmt --to=si --invalid=ignore)")
-      usd+=("$(jq -r '.approxChargeInUSD | if . then "$\(round)" else "-" end' <<<"$json")")
+      usd+=("$(_llm-usage "$from" "${to}T23:59:59" | jq -r '.approxChargeInUSD | if . then "$\(round)" else "-" end')")
     done
-    printf '%s\n' "${(pj:\t:)labels}" "${(pj:\t:)tokens}" "${(pj:\t:)usd}" | column -t -s $'\t' -o ' | '
+    printf '%s\n' "${(pj:\t:)labels}" "${(pj:\t:)usd}" | column -t -s $'\t' -o ' | '
     return
   fi
 

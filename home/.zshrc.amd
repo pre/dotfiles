@@ -97,22 +97,24 @@ llm-stats() {
 
   if [[ "$1" == "sum" ]]; then
     local -a ranges=(
-      "this month" "$(date +%Y-%m-01)"               "$today"
-      "last week"  "$(date -d "$monday -7 days" +%F)" "$(date -d "$monday -1 day" +%F)"
-      "this week"  "$monday"                          "$today"
-      "today"      "$today"                           "$today"
-      "yesterday"  "$(date -d yesterday +%F)"         "$(date -d yesterday +%F)"
+      "This month" "$(date +%Y-%m-01)"               "$today"
+      "Last week"  "$(date -d "$monday -7 days" +%F)" "$(date -d "$monday -1 day" +%F)"
+      "This week"  "$monday"                          "$today"
+      "Today"      "$today"                           "$today"
+      "Yesterday"  "$(date -d yesterday +%F)"         "$(date -d yesterday +%F)"
     )
-    local n day label from to labels=() values=()
+    local n day label from to json labels=() tokens=() usd=()
     for n in 2 3 4 5; do
       day=$(date -d "-$n days" +%F)
       ranges+=("$(LC_TIME=C date -d "$day" +%A)" "$day" "$day")
     done
     for label from to in "${ranges[@]}"; do
+      json=$(_llm-usage "$from" "${to}T23:59:59")
       labels+=("$label")
-      values+=("$(_llm-usage "$from" "${to}T23:59:59" | jq -r '.totalTokens // "-"' | numfmt --to=si --invalid=ignore)")
+      tokens+=("$(jq -r '.totalTokens // "-"' <<<"$json" | numfmt --to=si --invalid=ignore)")
+      usd+=("$(jq -r '.approxChargeInUSD | if . then "$\(round)" else "-" end' <<<"$json")")
     done
-    printf '%s\n' "${(pj:\t:)labels}" "${(pj:\t:)values}" | column -t -s $'\t' -o ' | '
+    printf '%s\n' "${(pj:\t:)labels}" "${(pj:\t:)tokens}" "${(pj:\t:)usd}" | column -t -s $'\t' -o ' | '
     return
   fi
 

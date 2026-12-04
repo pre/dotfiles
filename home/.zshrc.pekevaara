@@ -94,6 +94,7 @@ alias klaude-unmute='~/.claude/hooks/sound.sh on'
 alias klaude-sound='~/.claude/hooks/sound.sh'
 alias klaude-volume="klaude-sound vol"
 alias ks='klaude-switch'
+alias ksc="klaude-switch public && claude"
 alias ksp='klaude-switch public'
 
 # RAILS
@@ -167,6 +168,7 @@ alias grs='git rebase --skip'
 alias st='git st'
 alias gc='git clone'
 alias gp='git push'
+alias gpe='git push && sleep 2 && exit'
 alias gpf='git pf'
 alias gpu='git push -u origin HEAD'
 alias gw='forgit::worktree'

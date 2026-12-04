@@ -73,7 +73,7 @@ alias atl='python3 ~/.claude/skills/slai-atlassian/scripts/atlassian.py'
 # Claude profile
 [ -f "$HOME/dev/oma/klaude-switch/shell/klaude-switch.zsh" ] && {
   . "$HOME/dev/oma/klaude-switch/shell/klaude-switch.zsh"
-  klaude-switch --quiet llm-gw
+  klaude-switch --quiet gw
 }
 
 _llm-usage() {
@@ -145,6 +145,6 @@ llm-stats() {
   # API treats a bare date as 00:00:00, so an inclusive end needs the full day
   [[ "$end" == *T* ]] || end="${end}T23:59:59"
 
-  echo "Usage stats $start → $end"
+  >&2 echo "Usage stats $start → $end"
   _llm-usage "$start" "$end" | jq
 }

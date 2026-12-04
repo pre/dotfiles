@@ -76,16 +76,45 @@ alias atl='python3 ~/.claude/skills/slai-atlassian/scripts/atlassian.py'
   klaude-switch --quiet llm-gw
 }
 
+_llm-usage() {
+  curl -s -G 'https://llm-api.amd.com/api/UsageStats' \
+    -H "Ocp-Apim-Subscription-Key: $LLM_TOKEN" \
+    --data-urlencode "start=$1" \
+    --data-urlencode "end=$2"
+}
+
 # LLM GW usage stats (default: this month)
 # paramters:
 #   last|this week|month
 #   yesterday|today
+#   sum: total tokens of this month, weeks and the last six days on one line
 llm-stats() {
   local start end today monday
 
   today=$(date +%Y-%m-%d)
   # Monday of the current week; "last monday" would skip back a week on Mondays
   monday=$(date -d "-$(( $(date +%u) - 1 )) days" +%Y-%m-%d)
+
+  if [[ "$1" == "sum" ]]; then
+    local -a ranges=(
+      "this month" "$(date +%Y-%m-01)"               "$today"
+      "last week"  "$(date -d "$monday -7 days" +%F)" "$(date -d "$monday -1 day" +%F)"
+      "this week"  "$monday"                          "$today"
+      "today"      "$today"                           "$today"
+      "yesterday"  "$(date -d yesterday +%F)"         "$(date -d yesterday +%F)"
+    )
+    local n day label from to labels=() values=()
+    for n in 2 3 4 5; do
+      day=$(date -d "-$n days" +%F)
+      ranges+=("$(LC_TIME=C date -d "$day" +%A)" "$day" "$day")
+    done
+    for label from to in "${ranges[@]}"; do
+      labels+=("$label")
+      values+=("$(_llm-usage "$from" "${to}T23:59:59" | jq -r '.totalTokens // "-"' | numfmt --to=si --invalid=ignore)")
+    done
+    printf '%s\n' "${(pj:\t:)labels}" "${(pj:\t:)values}" | column -t -s $'\t' -o ' | '
+    return
+  fi
 
   if [[ $# -eq 0 ]]; then
     start=$(date +%Y-%m-01)
@@ -117,9 +146,5 @@ llm-stats() {
   [[ "$end" == *T* ]] || end="${end}T23:59:59"
 
   echo "Usage stats $start → $end"
-  curl -s -G 'https://llm-api.amd.com/api/UsageStats' \
-    -H "Ocp-Apim-Subscription-Key: $LLM_TOKEN" \
-    --data-urlencode "start=$start" \
-    --data-urlencode "end=$end" \
-  | jq
+  _llm-usage "$start" "$end" | jq
 }

@@ -196,6 +196,7 @@ alias p='ping 1.1.1.1'
 alias dug="du -sch * | grep '^[\ 0-9,\.]*G'" # show only giga files
 alias dus='du -sh * | gsort -h' # sort files by size
 alias mkdir='mkdir -pv'
+alias iporigin='curl -s https://ipinfo.io/org'
 
 alias openssl-random-base64-48='openssl rand -base64 48'
 alias openssl-random-hex-64='openssl rand -hex 64'

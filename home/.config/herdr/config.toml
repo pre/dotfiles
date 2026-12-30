@@ -10,7 +10,7 @@ window_title = "{workspace}:  {terminal_title}"
 delivery = "herdr"
 
 [keys]
-prefix = "ctrl+f"
+prefix = "ctrl+b"
 next_tab = "alt+right"
 previous_tab = "alt+left"
 last_pane = ["prefix+d", "prefix+ctrl+d", "alt+space", "prefix+space"]
